@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Surviving Montana Winter — Quinn's Blog</title>
+    <title>Representation-Pilled — Quinn's Blog</title>
     <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -13,34 +13,27 @@
             <p class="tagline">Thoughts from Bozeman, MT</p>
         </div>
     </header>
-
     <div class="layout">
-        <!-- Sidebar will be injected here by sidebar.js -->
         <main class="main-content">
             <article class="post-content">
-                <p class="post-meta">February 8, 2026</p>
-                <h2>Surviving Montana Winter</h2>
-
-                <p>
-                    It's February in Bozeman, which means it's been below zero more days than not.
-                    People always ask me how I handle the cold. Honestly? You just… get used to it.
-                </p>
-
-                <p>
-                    The trick isn't staying warm — it's staying active. If you hunker down inside
-                    for five months straight, you'll lose your mind. So you layer up and go outside
-                    anyway. Skiing, snowshoeing, or just walking to the coffee shop through crunchy snow.
-                </p>
-
-                <p>
-                    The upside nobody talks about: the sky on a clear January night at 8,000 feet.
-                    Zero light pollution, single-digit temps, and more stars than you knew existed.
-                    That alone makes the cold worth it.
-                </p>
+                <p class="post-meta">May 26, 2026</p>
+                <h2>Representation-Pilled</h2>
+                <p>Over the last year and a bit, I’ve become quite “representation-pilled”. I, very naively, started my representation-learning learning with reasoning tasks. For experimentation, I used GSM8k style problems. I tried to build a system where I predicted a sequence of latent vectors and iteratively improved on these via recursion. I would then try to map these back to either a single integer answer or autoregressively generate text, conditioned on these latents.</p>
+                <p>I do think my intuition was directionally correct. I felt that, for these problems, language is 90% noise and only 10% structure. My hopes were for the model to collapse this noise, preserving only the necessary structure for these problems. I made a few attempts at this, but none really got off the ground, usually just collapsing towards the underlying distribution of integer answers. The signal of backpropagating through the cross entropy of an integer just isn’t strong enough to get a randomly initialized model to learn anything useful in this scenario.</p>
+                <h3>Some high-level approaches</h3>
+                <p>On the more representation-focused side of things, I had one approach that I think could have potential conceptually. I made a synthetic dataset where I paired the raw natural language math problems with their canonical algebraic representations. For example, the problem:</p>
+                <blockquote>“John has 5 apples. Anna has 3. How many do they have all together?”</blockquote>
+                <p>Would map to something like:</p>
+                <blockquote>“5+3=”</blockquote>
+                <p>It would be great if we could map the natural language problem to a vector in the representation space of the expression. However, we have a pretty bad collapse issue. Models can see the numbers 5 and 3 and push those together, without actually learning much structure.</p>
+                <p>My solution to this was creating a set of unique masking tokens, used consistently across the pair. For example:</p>
+                <blockquote>“John has \v_1 apples. Anna has \v_2. How many do they have all together?”</blockquote>
+                <p>and</p>
+                <blockquote>“\v_1+\v_2=”</blockquote>
+                <p>I really like the spirit of this approach. I believe that the masked canonical expression lives in the correct level of abstraction that could work very well for a representation-learning based reasoning system. At the time, however, I just did not have a strong enough understanding of these objectives and architectures to train that system in any meaningful way. I really would like to explore synthetic datasets like this for reasoning in the future.</p>
             </article>
         </main>
     </div>
-
     <footer>
         <div class="footer-inner">
             <div class="social-links">
@@ -60,7 +53,6 @@
             <p>&copy; 2026 Quinn's Blog</p>
         </div>
     </footer>
-
     <script src="../sidebar.js"></script>
 </body>
 </html>
