@@ -1,0 +1,4 @@
+# Defaults for every file in journal/
+author: "Quinn Lue"
+toc: false
+bibliography: ../references.bib

@@ -1,0 +1,37 @@
+---
+title: "TITLE"
+description: "One-sentence takeaway shown in the post list and link previews."
+date: DATE
+categories: [data curation]
+draft: true   # delete this line to publish
+---
+
+Lead with the result in one or two sentences.
+
+## Setup
+
+Inline math $\mathbf{w} \in \Delta^{K-1}$ and display math:
+
+$$
+\hat{\mathbf{w}} = \arg\min_{\mathbf{w} \in \Delta^{K-1}} f_\theta(\mathbf{w})
+$$
+
+Cite papers from `references.bib` like this [@liu2024regmix; @xie2023doremi].
+
+## Results
+
+![Caption explaining the one thing to notice.](figures/example.png){#fig-main width=90%}
+
+See @fig-main. Put images in a `figures/` folder next to the post (or make the post a folder: `posts/my-post/index.qmd` + `posts/my-post/figures/`).
+
+::: {.callout-note}
+## Negative result
+Things that didn't work go here too.
+:::
+
+## What's next
+
+## References
+
+::: {#refs}
+:::

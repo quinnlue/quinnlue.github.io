@@ -1,0 +1,32 @@
+---
+title: "Representation-Pilled"
+description: "My introduction to representation learning, starting from latent reasoning on GSM8k-style problems."
+date: 2026-05-26
+categories: [representation learning]
+---
+
+Over the last year and a bit, I’ve become quite “representation-pilled”. I, very naively, started my representation-learning learning with reasoning tasks. For experimentation, I used GSM8k style problems. I tried to build a system where I predicted a sequence of latent vectors and iteratively improved on these via recursion. I would then try to map these back to either a single integer answer or autoregressively generate text, conditioned on these latents.
+
+I do think my intuition was directionally correct. I felt that, for these problems, language is 90% noise and only 10% structure. My hopes were for the model to collapse this noise, preserving only the necessary structure for these problems. I made a few attempts at this, but none really got off the ground, usually just collapsing towards the underlying distribution of integer answers. The signal of backpropagating through the cross entropy of an integer just isn’t strong enough to get a randomly initialized model to learn anything useful in this scenario.
+
+## Some high-level approaches
+
+On the more representation-focused side of things, I had one approach that I think could have potential conceptually. I made a synthetic dataset where I paired the raw natural language math problems with their canonical algebraic representations. For example, the problem:
+
+> “John has 5 apples. Anna has 3. How many do they have all together?”
+
+Would map to something like:
+
+> “5+3=”
+
+It would be great if we could map the natural language problem to a vector in the representation space of the expression. However, we have a pretty bad collapse issue. Models can see the numbers 5 and 3 and push those together, without actually learning much structure.
+
+My solution to this was creating a set of unique masking tokens, used consistently across the pair. For example:
+
+> “John has \\v_1 apples. Anna has \\v_2. How many do they have all together?”
+
+and
+
+> “\\v_1+\\v_2=”
+
+I really like the spirit of this approach. I believe that the masked canonical expression lives in the correct level of abstraction that could work very well for a representation-learning based reasoning system. At the time, however, I just did not have a strong enough understanding of these objectives and architectures to train that system in any meaningful way. I really would like to explore synthetic datasets like this for reasoning in the future.

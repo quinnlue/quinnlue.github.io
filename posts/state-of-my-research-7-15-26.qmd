@@ -1,0 +1,80 @@
+---
+title: "state of my research: 7/15/26"
+description: "where my data curation work stands: meta-learning results, and where i'm building on CLIMB/RegMix."
+date: 2026-07-15
+categories: [data curation, research log]
+---
+
+right now, i've been doing the vast majority of my work in data curation. particularly, i care about modalities that aren't text, but especially audio. even though text and vision are far from saturated, there are massive gaps in the data curation applied to the frontier open foundational general-purpose audio models. the most popular models are either trained on majority acav 100m splits or 10-20 epochs of audioset or speech only sets. a lot of the reasoning/text people attribute a big amount of the gains in llm quality to better data. i think there are big and somewhat easy gains to be had.
+
+being young and in college, i'm still trying to impose some of my ethics into my research. hopefully this lasts. but with that, i ultimately want to deliver an audio foundational model that treats ood performance as a first-class priority; something researchers can use and finetune under very data-constrained and niche domains.
+
+## meta-learning
+
+i started my data curation experiments in meta-learning actually. the paper engstrom et al. 2023 really excited me. if we treat our evaluation suite as the absolute metric of success and this is something we can directly backpropagate through, let's just do that and optimize the dataset distribution directly. the authors of that paper used a per-example basis, where they would learn a sampling weight for each example. however, they found that this method was very prone to overfitting to evals.
+
+given this problem, a natural next step is to reduce the capacity of what we actually learn. instead of trying to learn a weight for each example, what if we cluster our examples and learn an example for each cluster.
+
+in theory, there is some optimal dataset distribution over the embedding space. this would basically be a high dimensional density function over semantic features. the per-example basis tries to find a example reweighting scheme that matches this distribution. however, my cluster approach is more analogous to a taylor series approximation. mentally, each cluster is a density function within the embedding space. the hope is that each cluster acts as a 'hump' in the embedding space. if we take a bunch of these semantic 'humps' and give them coefficients, we should be able to combine those all together to get something that looks quite similar to the ideal distribution. the analogy would be taking the first k terms of a taylor series expansion and seeing that we get pretty close to the original function.
+
+in addition to the per-cluster basis, because i was using mostly cifar/imagenet sets for training that have labels, i also tested out per-class weighting schemes.
+
+these experiments yielded two important results.
+
+1\. meta-learning is pretty much entirely impractical for any serious ssl convergence. while techniques for memory and time complexity are manageable, it is extremely difficult to converge a model without having the meta gradient explode. unrolling a computational graph this long is not yet reasonable.
+
+2\. while the unrolls were short, the results were almost entirely aligned with my expectation and the paper's results. the per-example basis almost always performed best on the validation set. the per-class basis was somewhat comparable, usually allocating more examples to the difficult and ambiguous classes. while slightly behind per-class, the per-cluster basis worked surprisingly well, always beating out the baseline by a statistically significant amount. and, importantly the per-class and per-cluster bases outperformed the per-example on the test set most of the time.
+
+while i made attempts to scale training further, it was quite apparent that even small scale \~1m training examples was verging on unreasonable. but it did give me some very important positive results: there exists label free weight distributions that outperform baselines, even on extremely heavily curated datasets (imagenet/cifar). additionally, since the per-class basis outperformed the per-cluster basis, we also know that there is strong potential for big gains from better clustering.
+
+## gradient approximation/evolutionary learning
+
+i was and still am incredibly inspired by this clustering, enough for me to read every dataset redistribution paper with the idea of adding clustering to their techniques somehow. if you are familiar, you can imagine how i felt while reading the doremi paper. each domain used in doremi has quite a wide distribution and significantly decreases capacity. similar to the taylor series, less terms -\> worse function approximation, fewer domains -\> worse distribution approximation. i had very similar feelings when reading the regmix paper. clustering seems to be a natural next step.
+
+and subsequent research says that i'm right, kind of. in 2025, nvidia released the climb paper. in spirit, it is still regmix, but with a few nuances. it adds an iterative steps for deeper convergence and it adds label free clustering to extract the 'domains' that regmix relies on. while they showed that this approach was extremely strong, one small sub-result doesn't quite sit right with me. in the paper, they roughly claim that increasing the number of clusters doesn't really increase performance much. i am quite confident that this is not entirely true because of the earlier meta-learning results. essentially, the per-example basis is clustering with the cluster size of 1, the maximum number of clusters. this significantly increased capacity, to the point of overfitting to smaller eval sets. because we have data that says more clusters -\> more capacity, it is reasonable to say that this would extend to regmix setups (which are essentially a different way of computing class weights).
+
+my explanation for this discrepancy is as follows:
+
+in the paper, they also found that increasing the number of proxy runs did significantly boost the quality of the prediction model and subsequently the downstream performance of the induced model. training on the higher dimensional vectors resulting from more clusters is just a harder problem to learn than the lower dimensional version. these require more training examples. they compared more clusters to less clusters under the same amount of proxy runs. this isn't to say that their experimental setup was flawed. they kept compute constant.
+
+## where i'm building off of climb/regmix
+
+there are two fronts that i want to attack to improve climb like pipelines.
+
+1. clustering
+2. proxy distribution sampling
+
+### clustering
+
+in my meta-learning experiments, i saw that different clustering techniques induced very difference downstream performances (per-cluster vs per-class). i'm starting with increasing the number of clusters and saturating the predictor model with proxy runs. this should be a pretty clear positive/negative result. if naively increasing the cluster count helps downstream performance, then we should push the cluster count further and address the computational costs later. if it doesn't we can move onto different clustering techniques.
+
+instead of just clustering within the embedding space, we can cluster along different axes as well. prior research has shown that clustering within the embedding space best captures surface/high level features of the example. while this is very convienient for a lot of classification and similar tasks, we are disregarding a lot of information. here is an extreme example:
+
+> training example a: tell me about the collatz conjecture. can you provide me an example?
+
+> training example b: what is the collatz conjecture? with mathematical rigor, can walk me through the proof that has gotten the furthest?
+
+most foundational models would embed these to very similar spaces within the embedding space. however, they obviously have drastically different difficulty. one is explainable by a competent middle schooler and the other requires a solid understand of some pretty difficult math.
+
+because climb clusters purely on the embedding space, it cannot cleanly differentiate between these examples. my idea here is to take one canonical clustering and then divide each cluster into 'difficulty' or 'utility' buckets. however, this would cause the practical dimension of the weight vectors to increase. this means we run into the same point of contention i had with the paper's original analysis of higher cluster counts and downstream utility.
+
+while this may seem to contradict my earlier claim about distribution smoothness in embedding space, we are operating on different granularities. obviously, on the example level, we won't have smoothness. some training examples are going to be useful, some we will want to discard.
+
+### proxy distribution sampling
+
+one of the most interesting parts of these regmix based pipelines is that to train the predictor model, we explicitly get the choose the input vectors and achieve the labels through the pretraining or cpt. because of this, we get to work another internal distribution problem. the majority of the papers that i've read have sampled these weight vectors from a dirichlet distribution. in effect, this means that the weight vector distributions are centered around the natural distribution of the source data.
+
+if scaled to 10,000 clusters, the weight vectors would live in a subspace very close to 10,000 dimensions. this is difficult enough of a problem to be computationally prohibitive with respect to the number of proxy runs required. however, we don't actually care about a lot of these distributions.
+
+while this is strictly my intuition, i'd guess that the optimal distribution is likely pretty smooth in embedding space. by this, i mean that if two clusters have high average cosine similarity, they are unlikely to have drastically different ideal sampling weights. for example, because writing java and python are quite similar, a distribution that uses a ton of java and very little python will likely perform worse than one that uses similar amounts of the two languages. by this, i'm claiming that cluster centroid weights would be somewhat smooth in embedding space, not example level weights.
+
+earlier in this post i claimed that more clusters usually means higher capacity. saying that the weight distribution in the embedding space should also be smooth is reasonable grounds for clustering python and java together. in the end, that might actually just be more compute optimal. however, in my eyes, the perfect level of clustering granularity would be one where clusters look like:
+
+> ml in python  
+> concurrency in java  
+> frontend design  
+> etc
+
+i think it is somewhat reasonable to say that reweighting on this granularity could lead to some performance gains. i doubt there are any simple embedding or clustering algorithms that would work well on these examples, however.
+
+because of this, i think if we enforce some embedding-aware smoothness in our sample weight distributions, we can reduce the effective dimension of the weight vectors and run proxies on more realistic distributions. both of these factors should make training the predictor model more sample efficient.

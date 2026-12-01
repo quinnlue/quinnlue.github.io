@@ -1,0 +1,17 @@
+---
+title: "Journal"
+listing:
+  contents: journal
+  sort: "date desc"
+  type: table
+  feed: true
+  fields: [date, title, categories]
+  sort-ui: false
+  filter-ui: true
+page-layout: full
+toc: false
+---
+
+::: {.intro}
+Running research log: short, unpolished notes on what I tried, what broke, and what I'm doing next.
+:::

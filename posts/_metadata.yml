@@ -1,0 +1,7 @@
+# Defaults for every file in posts/
+author: "Quinn Lue"
+toc: true
+bibliography: ../references.bib
+# Adds a "Citation" block (BibTeX) at the bottom of each post and Google Scholar tags
+citation: true
+google-scholar: true

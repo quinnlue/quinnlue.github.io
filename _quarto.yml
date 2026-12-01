@@ -1,0 +1,54 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - "*.qmd"
+
+website:
+  title: "Quinn Lue"
+  description: "ML research notes: data curation and audio self-supervised learning."
+  site-url: https://quinnlue.github.io
+  repo-url: https://github.com/quinnlue/quinnlue.github.io
+  open-graph: true
+  twitter-card:
+    creator: "@QuinnLue__"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Posts
+      - href: journal.qmd
+        text: Journal
+    right:
+      - icon: github
+        href: https://github.com/quinnlue
+        aria-label: GitHub
+      - icon: twitter-x
+        href: https://x.com/QuinnLue__
+        aria-label: X
+      - icon: envelope
+        href: mailto:luequinn@gmail.com
+        aria-label: Email
+      - icon: file-earmark-text
+        href: https://github.com/quinnlue/resume/blob/main/quinn_lue_resume.pdf
+        aria-label: Resume
+      - icon: rss
+        href: index.xml
+        aria-label: RSS
+  page-footer:
+    center: "© 2026 Quinn Lue · [RSS (posts)](/index.xml) · [RSS (journal)](/journal.xml)"
+
+format:
+  html:
+    theme: [default, theme.scss]
+    html-math-method: katex
+    toc: true
+    code-copy: true
+    code-overflow: wrap
+    highlight-style: github
+    footnotes-hover: true
+    citations-hover: true
+    link-external-newwindow: true
+    lang: en
+
+execute:
+  freeze: auto
