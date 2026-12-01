@@ -1,6 +1,8 @@
 project:
   type: website
   output-dir: _site
+  # Turns posts/**/*.tex and journal/**/*.tex into .qmd files before rendering.
+  pre-render: _scripts/tex2qmd.ts
   render:
     - "*.qmd"
 
