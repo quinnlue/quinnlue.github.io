@@ -1,0 +1,77 @@
+/*-- scss:defaults --*/
+// Palette and fonts carried over from the old hand-written style.css
+$body-bg: #fafaf9;
+$body-color: #1c1917;
+$primary: #2563eb;
+$link-color: #2563eb;
+$text-muted: #78716c;
+$border-color: #e7e5e4;
+
+$navbar-bg: #1c1917;
+$navbar-fg: #d6d3d1;
+$navbar-hl: #fafaf9;
+$footer-bg: #fafaf9;
+
+$font-family-sans-serif: system-ui, -apple-system, "Segoe UI", sans-serif;
+$font-family-serif: Georgia, "Times New Roman", serif;
+$font-family-base: $font-family-serif;
+$headings-font-family: $font-family-sans-serif;
+$font-size-root: 18px;
+$line-height-base: 1.7;
+
+$code-bg: #f5f5f4;
+$code-color: #1c1917;
+
+/*-- scss:rules --*/
+.navbar-title {
+  font-family: $font-family-sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+h1, h2, h3, h4, .title {
+  letter-spacing: -0.01em;
+}
+
+a:not(.nav-link):not(.navbar-brand) {
+  text-decoration: none;
+  &:hover { text-decoration: underline; }
+}
+
+blockquote {
+  border-left: 3px solid $primary;
+  padding-left: 1.25rem;
+  color: $text-muted;
+  font-style: italic;
+}
+
+// Listing pages (home + journal)
+.quarto-listing-default .listing-title,
+.quarto-post .listing-title {
+  font-family: $font-family-sans-serif;
+  font-weight: 600;
+}
+
+// UI chrome in sans; body text stays serif
+.navbar,
+#TOC,
+.quarto-listing-category-title,
+.quarto-listing-category,
+.quarto-listing-table,
+.nav-footer,
+.listing-date,
+.listing-reading-time,
+.quarto-title-meta-heading,
+.quarto-title-meta-contents {
+  font-family: $font-family-sans-serif;
+}
+
+.intro {
+  color: $text-muted;
+  font-size: 1.05rem;
+  margin-bottom: 2rem;
+}
+
+img {
+  border-radius: 6px;
+}

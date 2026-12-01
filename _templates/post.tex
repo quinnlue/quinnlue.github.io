@@ -1,0 +1,35 @@
+%---
+% title: "TITLE"
+% description: "One-sentence takeaway shown in the post list and link previews."
+% date: DATE
+% categories: [data curation]
+% draft: true   # delete this line to publish
+%---
+% Everything above is YAML metadata (keep the "% " prefix on each line).
+% Shared macros live in /macros.tex; macros defined here work in this file only.
+
+Lead with the result in one or two sentences.
+
+\section{Setup}
+
+Inline math $\mathbf{w} \in \simplex{K-1}$ and display math:
+\begin{equation}
+\hat{\mathbf{w}} = \argmin_{\mathbf{w} \in \simplex{K-1}} f_\theta(\mathbf{w})
+\label{eq:objective}
+\end{equation}
+
+Cite papers from references.bib like this \cite{liu2024regmix,xie2023doremi}, or \citet{xie2023doremi}.
+Refer to equations with \eqref{eq:objective}.
+
+\section{Results}
+
+% Put images in a figures/ folder next to the post, or make the post a folder:
+% posts/my-post/index.tex + posts/my-post/figures/. Use PNG/SVG/JPG, not PDF.
+% \begin{figure}
+% \includegraphics[width=0.9\textwidth]{figures/example.png}
+% \caption{Caption explaining the one thing to notice.}
+% \label{fig:main}
+% \end{figure}
+% As Figure~\ref{fig:main} shows, ...
+
+\section{What's next}

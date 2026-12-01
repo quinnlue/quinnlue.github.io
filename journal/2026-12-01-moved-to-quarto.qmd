@@ -1,0 +1,7 @@
+---
+title: "moved the site to quarto"
+date: 2026-12-01
+categories: [meta]
+---
+
+posts are for finished results. this journal is for rough, frequent notes on what i'm running and what i'm seeing.

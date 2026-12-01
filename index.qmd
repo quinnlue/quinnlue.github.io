@@ -1,0 +1,16 @@
+---
+title: "Posts"
+listing:
+  contents: posts
+  sort: "date desc"
+  type: default
+  categories: true
+  feed: true
+  fields: [date, title, description, categories, reading-time]
+page-layout: full
+toc: false
+---
+
+::: {.intro}
+ML research, mostly data curation for audio foundation models. Polished write-ups live here; rough, frequent notes go in the [journal](journal.qmd).
+:::
